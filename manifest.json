@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "SOCKS5 Proxy Toggle",
+  "version": "1.0",
+  "description": "Toggle SOCKS5 proxy via SSH tunnel",
+  "permissions": ["proxy", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
