@@ -1,32 +1,40 @@
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.storage.local.set({ proxyEnabled: false });
+  chrome.storage.local.set({
+    proxyEnabled: false,
+    servers: [
+      { name: "Default", host: "127.0.0.1", port: 5555, scheme: "socks5" }
+    ],
+    selectedServer: 0,
+  });
   updateBadge(false);
 });
 
 chrome.runtime.onStartup.addListener(() => {
-  chrome.storage.local.get("proxyEnabled", data => {
+  chrome.storage.local.get(["proxyEnabled", "servers", "selectedServer"], (data) => {
     updateBadge(data.proxyEnabled);
-    setProxy(data.proxyEnabled);
+    if (data.proxyEnabled) {
+      setProxy(true, data.servers[data.selectedServer]);
+    }
   });
 });
 
-function setProxy(enabled) {
-  if (enabled) {
+function setProxy(enabled, server) {
+  if (enabled && server) {
     chrome.proxy.settings.set(
       {
         value: {
           mode: "fixed_servers",
           rules: {
             singleProxy: {
-              scheme: "socks5",
-              host: "127.0.0.1",
-              port: 5555,
+              scheme: server.scheme,
+              host: server.host,
+              port: server.port,
             },
           },
         },
         scope: "regular",
       },
-      () => console.log("SOCKS5 proxy enabled")
+      () => console.log("SOCKS5 proxy enabled for", server.name)
     );
   } else {
     chrome.proxy.settings.clear({ scope: "regular" }, () =>
@@ -38,18 +46,27 @@ function setProxy(enabled) {
 function updateBadge(enabled) {
   if (enabled) {
     chrome.action.setBadgeText({ text: "ON" });
-    chrome.action.setBadgeBackgroundColor({ color: "#b7ffaf" }); // Blue color
+    chrome.action.setBadgeBackgroundColor({ color: "#1aff1a" });
   } else {
     chrome.action.setBadgeText({ text: "OFF" });
-    chrome.action.setBadgeBackgroundColor({ color: "#FF0000" }); // Red color
+    chrome.action.setBadgeBackgroundColor({ color: "#ff1a1a" });
   }
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.action === "toggleProxy") {
-    chrome.storage.local.get("proxyEnabled", (data) => {
-      const newState = !data.proxyEnabled;
-      setProxy(newState);
+    chrome.storage.local.get(["proxyEnabled", "servers", "selectedServer"], (data) => {
+      const { proxyEnabled, servers, selectedServer } = data;
+      const newState = !proxyEnabled;
+      const server = servers && servers.length > 0 ? servers[selectedServer] : null;
+
+      if (newState && !server) {
+        console.log("No server configured to enable proxy.");
+        sendResponse({ proxyEnabled: false, error: "No server configured." });
+        return;
+      }
+      
+      setProxy(newState, server);
       updateBadge(newState);
       chrome.storage.local.set({ proxyEnabled: newState }, () => {
         sendResponse({ proxyEnabled: newState });

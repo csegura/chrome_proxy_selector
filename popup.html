@@ -1,14 +1,121 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <title>SOCKS5 Toggle</title>
-    <style>
-      body { font-family: sans-serif; text-align: center; padding: 10px; }
-      button { padding: 8px 12px; font-size: 14px; }
+<head>
+  <title>SOCKS5 Toggle</title>
+      <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #282c34;
+      color: #abb2bf;
+      padding: 15px;
+      width: 350px;
+      text-align: center;
+    }
+
+    h1, h2, h3 {
+      color: #61afef;
+    }
+
+    hr {
+      border: 1px solid #3b4048;
+      margin: 20px 0;
+    }
+
+    #toggleBtn {
+      background-color: #61afef;
+      color: #282c34;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: background-color 0.3s;
+    }
+
+    #toggleBtn:hover {
+      background-color: #528bce;
+    }
+
+    #server-list {
+      margin-top: 15px;
+      text-align: left;
+    }
+
+    .server-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 10px;
+      background-color: #3b4048;
+      border-radius: 5px;
+    }
+
+    .server-item input[type="radio"] {
+      margin-right: 10px;
+    }
+
+    .server-item label {
+      flex-grow: 1;
+    }
+
+    .server-item button {
+      background-color: #e06c75;
+      color: #282c34;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 3px;
+      transition: background-color 0.3s;
+    }
+
+    .server-item button:hover {
+      background-color: #c95f69;
+    }
+
+    #add-server-form {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #add-server-form input {
+      margin-bottom: 10px;
+      padding: 10px;
+      background-color: #3b4048;
+      border: 1px solid #282c34;
+      color: #abb2bf;
+      border-radius: 5px;
+    }
+
+    #add-server-form button {
+      background-color: #98c379;
+      color: #282c34;
+      border: none;
+      padding: 10px;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: background-color 0.3s;
+    }
+
+    #add-server-form button:hover {
+      background-color: #89b46a;
+    }
     </style>
-  </head>
-  <body>
-    <button id="toggleBtn">Loading...</button>
-    <script src="popup.js"></script>
-  </body>
+</head>
+<body>
+  <h1>Proxy Control</h1>
+  <button id="toggleBtn">Enable Proxy</button>
+  <hr>
+  <h2>Servers</h2>
+  <div id="server-list"></div>
+  <hr>
+  <h3>Add New Server</h3>
+  <form id="add-server-form">
+    <input type="text" id="server-name" placeholder="Name" required>
+    <input type="text" id="server-host" placeholder="Host" required>
+    <input type="number" id="server-port" placeholder="Port" required>
+    <button type="submit">Add Server</button>
+  </form>
+  <script src="popup.js"></script>
+</body>
 </html>
